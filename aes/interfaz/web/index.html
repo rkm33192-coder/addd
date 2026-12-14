@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AES</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181c24'/%3E%3Ccircle cx='16' cy='17' r='4' fill='%23e9ebf1'/%3E%3Ccircle cx='16' cy='6.5' r='3' fill='%23f5b83d'/%3E%3Ccircle cx='25' cy='23' r='3' fill='%236ba4ff'/%3E%3Ccircle cx='7' cy='23' r='3' fill='%234fd0a5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="tema.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <nav id="menu" aria-label="Apartados">
+    <a class="marca" href="#/">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <g class="orbita">
+          <circle cx="16" cy="5" r="3" data-tono="0"/>
+          <circle cx="25.5" cy="21.5" r="3" data-tono="1"/>
+          <circle cx="6.5" cy="21.5" r="3" data-tono="2"/>
+        </g>
+        <circle class="nucleo" cx="16" cy="16" r="4.5"/>
+      </svg>
+      AES
+    </a>
+    <button id="buscar" class="campo-buscar" type="button">
+      <span>Buscar</span><kbd>Ctrl K</kbd>
+    </button>
+    <ul id="arbol" class="arbol"></ul>
+    <button id="nuevo" class="boton principal" type="button">Nuevo módulo</button>
+    <button id="importar" class="boton" type="button">Importar proyecto</button>
+    <div class="pie">
+      <p id="resumen"></p>
+      <button id="recargar" class="boton-icono" type="button" aria-label="Recargar el entorno" title="Recargar el entorno"></button>
+      <button id="tema" class="boton-icono" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro"></button>
+    </div>
+  </nav>
+
+  <main id="escena">
+    <svg id="mapa" role="group" aria-label="Mapa del entorno"></svg>
+    <button id="abrir-menu" class="boton-icono" type="button" aria-label="Abrir el menú"></button>
+    <div class="zoom">
+      <button id="acercar" class="boton-icono" type="button" aria-label="Acercar" title="Acercar"></button>
+      <button id="alejar" class="boton-icono" type="button" aria-label="Alejar" title="Alejar"></button>
+      <button id="centrar" class="boton-icono" type="button" aria-label="Encuadrar" title="Encuadrar"></button>
+    </div>
+    <nav id="niveles" aria-label="Jerarquías"></nav>
+    <div id="soltar" hidden></div>
+    <div id="vacio" hidden>
+      <p></p>
+      <button id="primero" class="boton principal" type="button">Añadir el primer módulo</button>
+    </div>
+    <aside id="panel" aria-label="Módulo seleccionado" data-pestana="detalle" inert>
+      <header id="cabecera"></header>
+      <div class="pestanas" role="tablist">
+        <button id="pestana-detalle" type="button" role="tab" aria-controls="detalle" aria-selected="true">Detalle</button>
+        <button id="pestana-codigo" type="button" role="tab" aria-controls="codigo" aria-selected="false">Código</button>
+      </div>
+      <section id="detalle" role="tabpanel" aria-labelledby="pestana-detalle"></section>
+      <section id="codigo" role="tabpanel" aria-labelledby="pestana-codigo" hidden>
+        <div class="barra">
+          <select id="archivo" class="mono" aria-label="Archivo"></select>
+          <button id="descartar" class="boton" type="button">Descartar</button>
+          <button id="guardar" class="boton principal" type="button" title="Ctrl S">Guardar</button>
+        </div>
+        <div id="editor"></div>
+        <div id="fallo-codigo" role="status"></div>
+      </section>
+    </aside>
+  </main>
+
+  <section id="programa" hidden inert>
+    <header>
+      <a id="marca-programa" class="marca" href="#programa">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="nucleo" cx="16" cy="16" r="12"/></svg>
+        <span>AES</span>
+      </a>
+      <button id="importar-funcion" class="boton" type="button">Importar proyecto</button>
+      <button id="nueva-funcion" class="boton" type="button">Nueva función</button>
+      <a id="ver-modulos" class="boton" href="#/aes/">Ver en el mapa</a>
+      <a id="cerrar-programa" class="boton-icono" href="#/" aria-label="Cerrar" title="Cerrar"></a>
+    </header>
+    <nav aria-label="Funciones"><ul id="funciones" class="arbol"></ul></nav>
+    <div id="taller"></div>
+  </section>
+
+  <p id="desconexion" role="alert" hidden>El entorno se ha cerrado. Ábrelo de nuevo para seguir.</p>
+  <p id="aviso" role="status"></p>
+
+  <dialog id="paleta" aria-label="Buscar">
+    <input id="consulta" type="text" placeholder="Busca un módulo o una acción" autocomplete="off" spellcheck="false"
+           role="combobox" aria-expanded="true" aria-controls="resultados" aria-label="Buscar">
+    <ul id="resultados" role="listbox" aria-label="Resultados"></ul>
+  </dialog>
+
+  <dialog id="creacion" aria-labelledby="titulo-creacion">
+    <form id="formulario" novalidate>
+      <h2 id="titulo-creacion">Nuevo módulo</h2>
+      <label>Nombre
+        <input name="nombre" type="text" autocomplete="off" maxlength="80" placeholder="Álgebra lineal">
+      </label>
+      <fieldset id="sitio" class="campo">
+        <legend>Dónde va</legend>
+        <div class="opciones">
+          <label><input type="radio" name="junto" value="lado"><span></span></label>
+          <label><input type="radio" name="junto" value="dentro"><span></span></label>
+        </div>
+      </fieldset>
+      <label>Quedará en
+        <select name="padre"></select>
+      </label>
+      <label>Descripción <span class="opcional">(opcional)</span>
+        <input name="descripcion" type="text" autocomplete="off" maxlength="200">
+      </label>
+      <label>Nombre de la carpeta
+        <input name="carpeta" type="text" autocomplete="off" spellcheck="false" class="mono">
+      </label>
+      <label class="interruptor">
+        <input name="jerarquia" type="checkbox" role="switch">
+        <span>Jerarquía propia <span id="ayuda-jerarquia" class="opcional"></span></span>
+      </label>
+      <p id="error-creacion" class="error-campo" role="alert"></p>
+      <div class="botones">
+        <button id="cancelar" class="boton" type="button">Cancelar</button>
+        <button class="boton principal" type="submit">Crear módulo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="importacion" aria-labelledby="titulo-importacion"></dialog>
+
+  <dialog id="borrado" aria-labelledby="titulo-borrado">
+    <form>
+      <h2 id="titulo-borrado"></h2>
+      <div class="consecuencias"></div>
+      <div class="botones">
+        <button class="boton" type="button">Cancelar</button>
+        <button class="boton peligro lleno" type="submit">Borrar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
